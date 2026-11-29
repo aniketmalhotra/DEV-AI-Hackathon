@@ -68,7 +68,6 @@ requirements:
     model: "gpt-4o-mini"
     import: "langchain_openai"
     call: "ChatOpenAI"
-EOF
 
 cat << 'EOF' > app/hidevs_adapter.py
 import json
