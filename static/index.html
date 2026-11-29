@@ -1,0 +1,73 @@
+# 9. static/index.html (Customer Portal UI)
+cat << 'EOF' > static/index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Help-Desk Agent | Qdrant RAG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-6">
+  <div class="max-w-4xl mx-auto space-y-6">
+    <header class="border-b border-slate-800 pb-4 flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold text-emerald-400">AI Help-Desk Agent</h1>
+        <p class="text-sm text-slate-400">Two-Attempt Qdrant Retrieval & Strict Evidence Grounding</p>
+      </div>
+      <span class="px-3 py-1 text-xs rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">LangGraph + Qdrant</span>
+    </header>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="space-y-4 bg-slate-900 p-5 rounded-xl border border-slate-800">
+        <label class="block text-sm font-medium text-slate-300">Support Knowledge Notes (JSON)</label>
+        <textarea id="notes" rows="9" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-xs font-mono text-slate-200">[
+  {"id": "NOTE-101", "content": "To reset your password, click 'Forgot Password' on the login screen and check your registered email."},
+  {"id": "NOTE-102", "content": "Accounts are locked after 5 failed login attempts. Wait 15 minutes or contact IT support to unlock."},
+  {"id": "NOTE-103", "content": "Two-factor authentication (2FA) codes can be regenerated in Security Settings using your backup key."}
+]</textarea>
+
+        <label class="block text-sm font-medium text-slate-300">Customer Question</label>
+        <input id="question" type="text" value="I am locked out, let me in!" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm" />
+
+        <button onclick="runQuery()" id="btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2.5 rounded-lg transition">
+          Ask Help-Desk Agent
+        </button>
+      </div>
+
+      <div class="bg-slate-900 p-5 rounded-xl border border-slate-800 flex flex-col justify-between">
+        <div>
+          <h2 class="text-sm font-medium text-slate-400 uppercase tracking-wider mb-3">Grounded Response Contract</h2>
+          <pre id="output" class="bg-slate-950 border border-slate-800 rounded-lg p-4 text-xs font-mono text-emerald-300 overflow-x-auto min-h-[260px]">Click "Ask Help-Desk Agent" to execute...</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function runQuery() {
+      const btn = document.getElementById('btn');
+      const out = document.getElementById('output');
+      btn.disabled = true;
+      btn.textContent = 'Retrieving & Validating...';
+      try {
+        const notes = JSON.parse(document.getElementById('notes').value);
+        const question = document.getElementById('question').value;
+        const res = await fetch('/query', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ question, notes })
+        });
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        out.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ask Help-Desk Agent';
+      }
+    }
+  </script>
+</body>
+</html>
+EOF
