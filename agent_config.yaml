@@ -1,3 +1,4 @@
+cat << 'EOF' > agent_config.yaml
 ps_id: "qdrant-helpdesk-agent"
 
 entry:
@@ -62,3 +63,9 @@ tools:
 
 requirements:
   frameworks: []
+  llm:
+    provider: "openai"
+    model: "gpt-4o-mini"
+    import: "langchain_openai"
+    call: "ChatOpenAI"
+EOF
