@@ -1,4 +1,3 @@
-cat << 'EOF' > agent_config.yaml
 ps_id: "qdrant-helpdesk-agent"
 
 entry:
@@ -63,4 +62,3 @@ tools:
 
 requirements:
   frameworks: []
-EOF
