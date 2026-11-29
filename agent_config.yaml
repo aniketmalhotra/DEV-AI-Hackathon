@@ -1,25 +1,49 @@
+cat << 'EOF' > agent_config.yaml
+ps_id: "qdrant-helpdesk-agent"
+
 entry:
-  file: app/hidevs_runner.py
-  class: HelpDeskAgentRunner
-  method: run
+  type: "python"
+  class: "app.hidevs_adapter:MyAgent"
+  method: "run"
+  arguments:
+    docs.notes: "notes"
+    question.text: "text"
 
 input:
-  docs.notes: $.docs.notes
-  question.text: $.question.text
+  schema:
+    type: "object"
+    required:
+      - "notes"
+      - "text"
+    properties:
+      notes:
+        type: "string"
+      text:
+        type: "string"
+  mapping:
+    docs.notes: "notes"
+    question.text: "text"
 
 output:
-  report.text: $.report.text
-  answer.source: $.answer.source
-  run.status: $.run.status
+  schema:
+    type: "object"
+    required:
+      - "status"
+      - "answer"
+    properties:
+      status:
+        type: "string"
+        enum:
+          - "ok"
+          - "error"
+      answer:
+        type: "string"
+  mapping:
+    report.text: "$.answer"
+    answer.source: "$.source"
+    run.status: "$.status"
+  tool_trace: "$.trajectory"
 
-tools:
-  qdrant.upsert: app/hidevs_runner.py:HelpDeskAgentRunner.qdrant_upsert
-  qdrant.search: app/hidevs_runner.py:HelpDeskAgentRunner.qdrant_search
-
-tool_trace: $.tool_trace
-EOF
-
-# Only when your words differ from the problem's. run.status must end up as complete or failed.
 normalizers:
   run.status:
     type: "enum_map"
@@ -27,30 +51,16 @@ normalizers:
       ok: "complete"
       error: "failed"
 
-# CHANGE: each tool you really implement. The capability is fixed; the function is yours ("<file path with dots>:<function>").
-# arguments: problem name -> the name of your function's parameter.
 tools:
   - capability: "qdrant.upsert"
-    function: "agent.tools:qdrant_upsert"
+    function: "app.hidevs_adapter:qdrant_upsert"
     arguments:
       docs.notes: "text"
   - capability: "qdrant.search"
-    function: "agent.tools:qdrant_search"
+    function: "app.hidevs_adapter:qdrant_search"
     arguments:
       docs.notes: "text"
 
-# List a framework only if your code really imports and calls it.
 requirements:
   frameworks: []
-  # CHANGE: the LLM your agent really calls. The tests check that your code imports `import` and contains `call`.
-  llm:
-    provider: "google"
-    model: "gemini-2.5-flash"
-    import: "langchain_google_genai"
-    call: "llm.invoke"
-  # Uncomment when the tester says your problem needs a vector store. `import` is the module in your import line, `call` is the search or
-  # query function your code really calls (the tester wraps it to prove the retrieval ran).
-  # vector_store:
-  #   name: "qdrant"
-  #   import: "qdrant_client"
-  #   call: "qdrant_client.QdrantClient.query_points"
+EOF
