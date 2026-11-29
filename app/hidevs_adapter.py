@@ -106,3 +106,70 @@ class MyAgent:
             except Exception:
                 pass
 EOF
+
+cat << 'EOF' > agent_config.yaml
+ps_id: "qdrant-helpdesk-agent"
+
+entry:
+  type: "python"
+  class: "app.hidevs_adapter:MyAgent"
+  method: "run"
+  arguments:
+    docs.notes: "notes"
+    question.text: "text"
+
+input:
+  schema:
+    type: "object"
+    required:
+      - "notes"
+      - "text"
+    properties:
+      notes:
+        type: "string"
+      text:
+        type: "string"
+  mapping:
+    docs.notes: "notes"
+    question.text: "text"
+
+output:
+  schema:
+    type: "object"
+    required:
+      - "status"
+      - "answer"
+    properties:
+      status:
+        type: "string"
+        enum:
+          - "ok"
+          - "error"
+      answer:
+        type: "string"
+  mapping:
+    report.text: "$.answer"
+    answer.source: "$.source"
+    run.status: "$.status"
+  tool_trace: "$.trajectory"
+
+normalizers:
+  run.status:
+    type: "enum_map"
+    values:
+      ok: "complete"
+      error: "failed"
+
+tools:
+  - capability: "qdrant.upsert"
+    function: "app.hidevs_adapter:qdrant_upsert"
+    arguments:
+      docs.notes: "text"
+  - capability: "qdrant.search"
+    function: "app.hidevs_adapter:qdrant_search"
+    arguments:
+      docs.notes: "text"
+
+requirements:
+  frameworks: []
+EOF
