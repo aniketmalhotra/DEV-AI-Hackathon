@@ -1,0 +1,19 @@
+entry:
+  file: app/hidevs_runner.py
+  class: HelpDeskAgentRunner
+  method: run
+
+input:
+  docs.notes: $.docs.notes
+  question.text: $.question.text
+
+output:
+  report.text: $.report.text
+  answer.source: $.answer.source
+  run.status: $.run.status
+
+tools:
+  qdrant.upsert: app/hidevs_runner.py:HelpDeskAgentRunner.qdrant_upsert
+  qdrant.search: app/hidevs_runner.py:HelpDeskAgentRunner.qdrant_search
+
+tool_trace: $.tool_trace
