@@ -1,1 +1,1 @@
-
+cat << 'EOF' > README.md
